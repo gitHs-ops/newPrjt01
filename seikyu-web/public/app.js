@@ -2446,7 +2446,7 @@ async function accountingDownload(format, again) {
     return toast(msg, true); }
   const blob = await res.blob(), href = URL.createObjectURL(blob), el = document.createElement('a');
   el.href = href; el.download = `会計連携_${{ yayoi: '弥生', bugyo: '勘定奉行' }[format] || '汎用'}_${from}_${to}.csv`; el.click(); setTimeout(() => URL.revokeObjectURL(href), 2000);
-  toast('会計連携を出力しました');
+  toast('勘定奉行への連携データを出力しました');
 }
 const jvReportsCard = () => miscCard('出資金（JV）帳票', 'JV構成員・出資比率で配分（10/21 打合せ：締切日＝対象月20日で指示）', `<label class="field">締切日<input type="date" id="jv-closing" value="${lastClosing()}"></label>`,
 // 出資金請求合計表のボタンを戻す（要件定義 最終版：画面から合計表を単独で出力。明細表の Excel の 2 枚目の合計表は残す。2026-11-20 ユーザー指示）
