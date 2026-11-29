@@ -111,11 +111,13 @@ export async function journalCloses(c, month) {
   isoMonth(month, '月');
   const mc = await one(c, 'SELECT closed_at, closed_by FROM app_period_close WHERE period=?', [month]);
   const rs = await rows(c, 'SELECT pattern, closed_at, closed_by FROM app_journal_close WHERE period=?', [month]);
-  return { month, monthClosed: mc ? { at: mc.closed_at, by: mc.closed_by } : null,
+  const lk = await one(c, 'SELECT linked_at, linked_by FROM app_acct_link WHERE month=?', [month]);   // 取込完了済みの月は 確定・解除 できない（2026-11-29 ユーザー指示）
+  return { month, monthClosed: mc ? { at: mc.closed_at, by: mc.closed_by } : null, linked: lk ? { at: lk.linked_at, by: lk.linked_by } : null,
     items: Object.entries(JOURNAL_CLOSE).map(([pattern, name]) => { const r = rs.find(x => x.pattern === pattern); return { pattern, name: `${name}自動仕訳`, auto: AUTO_CLOSE[pattern] || '', closed: !!r, closedAt: r?.closed_at || '', closedBy: r?.closed_by || '' }; }) };
 }
 export async function closeJournal(c, ctx, { month, pattern }) {
   isoMonth(month, '月'); check(JOURNAL_CLOSE[pattern], '仕訳の種類が不正です'); check(month <= cycleMonth(today()), '未来の月は確定できません');
+  check(!(await one(c, 'SELECT 1 x FROM app_acct_link WHERE month=?', [month])), `${month} は取込完了済み（会計連携済み）です`);
   check(!AUTO_CLOSE[pattern], `${JOURNAL_CLOSE[pattern]}自動仕訳は${AUTO_CLOSE[pattern]}の［実行］で自動的に確定します（手で確定はできません）`);
   check(!(await one(c, 'SELECT 1 x FROM app_period_close WHERE period=?', [month])), `${month} は月次確定済みです（すべての仕訳が確定しています）`);
   check(!(await one(c, 'SELECT 1 x FROM app_journal_close WHERE period=? AND pattern=? FOR UPDATE', [month, pattern])), 'すでに確定済みです');
@@ -127,6 +129,7 @@ export async function reopenJournal(c, ctx, { month, pattern }) {
   isoMonth(month, '月'); check(JOURNAL_CLOSE[pattern], '仕訳の種類が不正です');
   check(!(await one(c, 'SELECT 1 x FROM app_period_close WHERE period=?', [month])), `${month} は月次確定済みです。先に月次確定を解除してください`);
   check(await one(c, 'SELECT 1 x FROM app_journal_close WHERE period=? AND pattern=? FOR UPDATE', [month, pattern]), '確定されていません');
+  check(!(await one(c, 'SELECT 1 x FROM app_acct_link WHERE month=?', [month])), `${month} は取込完了済み（会計連携済み）のため解除できません`);   // 2026-11-29 ユーザー指示
   await c.query('DELETE FROM app_journal_close WHERE period=? AND pattern=?', [month, pattern]);
   await audit(c, ctx, 'app_journal_close', `${month}:${pattern}`, 'journal.reopen', { month, pattern, name: JOURNAL_CLOSE[pattern] });
   return journalCloses(c, month);
