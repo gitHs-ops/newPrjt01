@@ -142,7 +142,7 @@ export async function completeAcctLink(c, ctx, b) {
   const month = String(b?.month || ''); check(/^\d{4}-(0[1-9]|1[0-2])$/.test(month), '対象年月を指定してください');
   const { last, exps, next } = await linkMonthsOf(c), { from, to } = cycleRange(month);
   check(!(await one(c, 'SELECT 1 x FROM app_acct_link WHERE month=?', [month])), `${month} は取込完了済みです`);
-  check(exps.some(x => x.from_d <= to && x.to_d >= from), `${month}（${from}〜${to}）は勘定奉行 受入CSV を出力していません。先に 会計連携データ で出力してください`);
+  check(exps.some(x => x.from_d <= to && x.to_d >= from), `${month}（${from}〜${to}）は勘定奉行 受入CSV を出力していません。先に 会計連携 で出力してください`);
   check(!next || month === next, `取込完了は月の順番どおりに行います。${last ? `取込完了済みは ${last} までです。` : ''}次は ${next}（${next ? cycleRange(next).from + '〜' + cycleRange(next).to : ''}）です`);
   // まとめて出力した月はまとめて取込完了（2026-11-27 ユーザー指示 案(ナ)）：次の月を含む最後の出力の終わりの月まで
   const end = endOfExport(exps, month), months = []; for (let m = month; m <= end; m = addMonths(m, 1)) months.push(m);

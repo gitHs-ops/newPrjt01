@@ -401,7 +401,7 @@ const SUBMENUS = {
   // 要件定義の業務順（2026-11-19 ユーザー指示）：振込先一覧（支払予定・口座の確認）→ 支払データ作成（全銀：未払から自動作成 → 全銀、機能一覧 14-1）→ 支払一覧・支払内訳入力（修正、14-7）→ 支払帳票（14-2〜14-5）→ 銀行別随時支払一覧表（14-6）。
   // 一覧の絞り込み（月・状態・CSV）は支払内訳入力の小メニューに出す（tools）
   payments: [{ k: 'transfer', l: '振込先一覧', tools: false }, { k: 'zengin', l: '支払データ作成（全銀）' }, { k: 'list', l: '支払一覧・支払内訳入力', tools: true }, { k: 'reports', l: '支払帳票', noUser01: true /* user01 は出さない（2026-11-20 ユーザー指示） */ }, { k: 'post', l: '支払計上', tools: false /* 2026-11-24 ユーザー指示：定時請求計上と同じ形。銀行別随時支払一覧表の前 */ }, { k: 'bank', l: '銀行別随時支払一覧表', q: { list: 'BANK' } }],   // 銀行別随時支払一覧表は自動仕訳リスト（帳票）の画面を支払メニューのまま表示（2026-11-19 ユーザー指示：メニューは移らない）,
-  journals: [{ k: 'list', l: '仕訳一覧', noUser01: true }, { k: 'tb', l: '月次残高試算', q: { tab: 'tb' }, noUser01: true /* 仕訳一覧・月次残高試算は user01 は非表示（2026-11-26 ユーザー指示） */ }, { k: 'journal', l: '月次締め確認' /* 名称 自動仕訳別月次確定 → 月次確定チェック → 月次締め確認（2026-11-28 ユーザー指示）。月次確定 から 自動仕訳リスト（帳票）の前へ移す（2026-11-28 ユーザー指示）。画面は VIEWS.periods を使う */ }, { k: 'lists', l: '自動仕訳リスト（帳票）', q: { tab: 'lists' } }, { k: 'export', l: '会計連携データ' }, { k: 'link', l: '月次確定（送信）履歴' /* 月次確定 から 会計連携データ の次へ移す（2026-11-28 ユーザー指示）。 出力と取込完了を分ける（2026-11-27 ユーザー指示）。名称 連携取込完了 → 月次確定（送信）履歴（同日ユーザー指示） */ }],
+  journals: [{ k: 'list', l: '仕訳一覧', noUser01: true }, { k: 'tb', l: '月次残高試算', q: { tab: 'tb' }, noUser01: true /* 仕訳一覧・月次残高試算は user01 は非表示（2026-11-26 ユーザー指示） */ }, { k: 'journal', l: '月次締め確認' /* 名称 自動仕訳別月次確定 → 月次確定チェック → 月次締め確認（2026-11-28 ユーザー指示）。月次確定 から 自動仕訳リスト（帳票）の前へ移す（2026-11-28 ユーザー指示）。画面は VIEWS.periods を使う */ }, { k: 'lists', l: '自動仕訳リスト（帳票）', q: { tab: 'lists' } }, { k: 'export', l: '会計連携' }, { k: 'link', l: '月次確定（送信）履歴' /* 月次確定 から 会計連携 の次へ移す（2026-11-28 ユーザー指示）。 出力と取込完了を分ける（2026-11-27 ユーザー指示）。名称 連携取込完了 → 月次確定（送信）履歴（同日ユーザー指示） */ }],
   external: [{ k: 'gslink', l: 'gsLink' }], // 2026-11-05 ユーザー指示
   // 月次確定の小メニュー（2026-11-27 ユーザー指示）：仕訳別確定（画面）・月次確定履歴照会（従来の月次確定の一覧）
   periods: [{ k: 'close', l: '月次確定' } /* 月全体の一括の月次確定（確定・解除。2026-11-28 ユーザー指示で再表示。管理者だけ、user01 は出さない）。自動仕訳別月次確定・月次確定（送信）履歴は 仕訳・会計連携 に移した（同日） */],
@@ -609,7 +609,7 @@ const shipSiteOptions = (customer, rows = null) => { if (rows) shipNames = rows;
   return [...sites, ...names].map(([v, l]) => `<option value="${esc(v)}">${esc(l)}</option>`).join(''); };
 document.addEventListener('change', e => { if (e.target.id !== 'ship-cust') return; const t = e.target.value.trim(), x = (masters.customers || []).find(r => `${r.code} ${r.name}` === t || r.code === t); $('#dl-fsite').innerHTML = shipSiteOptions(x ? x.code : ''); });
 // 売掛金計上（2026-11-17 ユーザー指示）：締日は毎月20日固定（前月21日〜当月20日）。次に会計連携する締日を出す。［実行］は確認・完了のメッセージを出さず、何度でもできる（漏れた伝票があれば押し直す）。
-// 売掛金計上自動仕訳リスト（Excel）はその締日で一度も実行していなければ押せない。会計連携データを作成すると元に戻せず、次は翌月20日の締日になる（11/20 → 12/20）
+// 売掛金計上自動仕訳リスト（Excel）はその締日で一度も実行していなければ押せない。会計連携を作成すると元に戻せず、次は翌月20日の締日になる（11/20 → 12/20）
 // 締日は月だけ選べる（日は20日固定。2026-11-17 ユーザー指示）。初めは次に会計連携する締日。会計連携済みの月は［実行］できない
 // ［検索］は出さず、年月を変えたらすぐ切り替える（2026-11-17 ユーザー指示）
 // 対象期間の欄と実行結果の合計金額は表示しない（2026-11-17 ユーザー指示）
@@ -623,7 +623,7 @@ async function arPostView(q = {}) {
     <div class="filters"><label class="field">年月日<input type="date" id="ar-month" value="${esc(nx.to)}" style="width:160px"></label>
       ${canWrite() ? `<button class="primary" data-act="arRun" ${nx.linked ? 'disabled title="会計連携済みの締日は実行できません"' : ''}>実行</button>` : ''}<button data-act="arXlsx" ${run ? '' : 'disabled title="実行すると出力できます"'}>⇩ 売掛金計上自動仕訳リスト（Excel）</button></div>
     ${'' /* user01 は案内・実行結果のメッセージを出さない（2026-11-17 ユーザー指示） */}
-    ${isUser01() ? '' : `<p class="small muted" style="margin-top:8px">対象は選んだ年月の前月21日〜当月20日です。［実行］は何度でもできます（漏れた伝票があれば押し直してください）。仕訳・会計連携 → 会計連携データ を作成すると元に戻せず、次回は翌月20日の締日になります。</p>`}
+    ${isUser01() ? '' : `<p class="small muted" style="margin-top:8px">対象は選んだ年月の前月21日〜当月20日です。［実行］は何度でもできます（漏れた伝票があれば押し直してください）。仕訳・会計連携 → 会計連携 を作成すると元に戻せず、次回は翌月20日の締日になります。</p>`}
     ${isUser01() ? '' : `<p class="small ${run ? '' : 'muted'}" id="ar-status">${run ? `実行：${esc(run.at)}（${esc(run.by)}）　${run.slips}伝票` : '未実行'}${d.pending?.count ? `　／　<b>未計上 ${d.pending.count}件（${yen(d.pending.amount)} 円）</b>：［実行］で計上します` : ''}${d.linked ? `　／　会計連携済み：締日 ${esc(d.linked.to)} まで` : ''}</p>`}</section>`);
 }
 let invSort = { k: '', dir: 1 }; // 請求一覧照会の並び（'' はサーバーの並び）
@@ -2446,7 +2446,7 @@ async function accountingDownload(format, again) {
     return toast(msg, true); }
   const blob = await res.blob(), href = URL.createObjectURL(blob), el = document.createElement('a');
   el.href = href; el.download = `会計連携_${{ yayoi: '弥生', bugyo: '勘定奉行' }[format] || '汎用'}_${from}_${to}.csv`; el.click(); setTimeout(() => URL.revokeObjectURL(href), 2000);
-  toast('会計連携データを出力しました');
+  toast('会計連携を出力しました');
 }
 const jvReportsCard = () => miscCard('出資金（JV）帳票', 'JV構成員・出資比率で配分（10/21 打合せ：締切日＝対象月20日で指示）', `<label class="field">締切日<input type="date" id="jv-closing" value="${lastClosing()}"></label>`,
 // 出資金請求合計表のボタンを戻す（要件定義 最終版：画面から合計表を単独で出力。明細表の Excel の 2 枚目の合計表は残す。2026-11-20 ユーザー指示）
@@ -2592,7 +2592,7 @@ async function mixXlState(src) {
 }
 document.addEventListener('change', e => { const m = /^(mx|mr|mi)-(month|closing)$/.exec(e.target.id); if (m) mixXlState(m[1]); });
 // 画面を描いたら（ボタンが現れたら）実行済みかを確かめる
-// 会計連携データ：対象年月の初期表示＝次に処理する月（2026-11-27）。期間（前月21日〜当月20日）を横に出す
+// 会計連携：対象年月の初期表示＝次に処理する月（2026-11-27）。期間（前月21日〜当月20日）を横に出す
 async function acMonthInit(el) {
   let m = '';
   let linked = false;
@@ -2796,7 +2796,7 @@ VIEWS.periods = async (q = {}) => {
   const lk = route.sub === 'link' ? await api('/api/accounting/link') : null;
   A.linkDone = d => confirmBox('取込完了', `${d.month === d.end ? d.month : `${d.month}〜${d.end}`}（${d.from}〜${d.to}）を取込完了にします。勘定奉行への取込が終わっていることを確認してください。取込完了にすると元に戻せず、この期間の計上・登録・修正ができなくなります。${lk.unposted ? `　【注意】入金計上・支払計上をしていない入金・支払があります：${lk.unposted}。取込完了にすると、この期間はもう計上できません（入金計上・支払計上 で先に［実行］してください）。` : ''}`,
     () => post('/api/accounting/link/complete', { month: d.month, force: !!lk.unposted }).then(() => { toast('取込完了にしました'); render(); }), '取込完了にする');
-  const linkHtml = !lk ? '' : `<p class="note small">勘定奉行 受入CSV の出力（会計連携データ）は何度でもできます。勘定奉行への取込が終わった月に［取込完了］を押してください。［取込完了］は、自動仕訳 4 種がすべて確定済みで受入CSV を出力した月に出ます。取込完了は月の順番どおりで、元に戻せません。</p>`
+  const linkHtml = !lk ? '' : `<p class="note small">勘定奉行 受入CSV の出力（会計連携）は何度でもできます。勘定奉行への取込が終わった月に［取込完了］を押してください。［取込完了］は、自動仕訳 4 種がすべて確定済みで受入CSV を出力した月に出ます。取込完了は月の順番どおりで、元に戻せません。</p>`
     + table([{ label: '月', value: r => r.month }, { label: '期間', value: r => `${r.from.slice(5).replace('-', '/')}〜${r.to.slice(5).replace('-', '/')}` },
       ...Object.entries(lk.journalNames).map(([k, name]) => ({ label: name, html: r => r.journals[k] ? '<span class="check-ok">✓</span>' : '<span class="small">－</span>' })),
       // 確定の状態・確定日時（月次確定履歴照会から移す。月次確定済み、または自動仕訳 4 種がすべて確定済みなら確定済。2026-11-27 ユーザー指示）
