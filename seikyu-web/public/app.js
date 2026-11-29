@@ -2800,8 +2800,8 @@ VIEWS.periods = async (q = {}) => {
     + table([{ label: '月', value: r => r.month }, { label: '期間', value: r => `${r.from.slice(5).replace('-', '/')}〜${r.to.slice(5).replace('-', '/')}` },
       ...Object.entries(lk.journalNames).map(([k, name]) => ({ label: name, html: r => r.journals[k] ? '<span class="check-ok">✓</span>' : '<span class="small">－</span>' })),
       // 確定の状態・確定日時（月次確定履歴照会から移す。月次確定済み、または自動仕訳 4 種がすべて確定済みなら確定済。2026-11-27 ユーザー指示）
-      { label: '確定状態', html: r => (pm => pm?.closed || pm?.allJournals || r.allClosed ? badge('確定済', 'green') : badge('未確定', 'gray'))(p.months.find(x => x.month === r.month)) },
-      { label: '確定日', html: r => tsCell((pm => pm?.closed ? `${jst(pm.closedAt, 16)} / ${pm.closedBy}` : pm?.allJournals ? `${jst(pm.journalsAt, 16)} / ${pm.journalsBy}` : '')(p.months.find(x => x.month === r.month))) },
+      { label: '確定状態', html: r => r.allClosed ? badge('確定済', 'green') : badge('未確定', 'gray') },
+      { label: '確定日', html: r => tsCell(r.closedInfo ? `${jst(r.closedInfo.at, 16)} / ${r.closedInfo.by}` : '') } /* 確定日時はサーバで月ごとに（2026-11-29） */,
       { label: 'CSV出力日', html: r => tsCell(r.exported ? `${String(r.exported.at).slice(0, 16)} / ${r.exported.by}（${r.exported.slips}件${r.exported.again ? '・再出力' : ''}）` : '') },
       { label: '送信状態', html: r => r.linked ? badge('取込完了', 'green') : r.exported ? badge('出力済', 'amber') : badge('未出力', 'gray') },
       { label: '取込完了日', html: r => tsCell(r.linked ? `${r.linked.at} / ${r.linked.by}` : '') },

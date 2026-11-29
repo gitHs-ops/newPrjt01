@@ -123,7 +123,7 @@ const linkMonthsOf = async c => {
 export async function acctLinkStatus(c) {
   const { last, exps, next } = await linkMonthsOf(c), now = cycleMonth(new Date(Date.now() + 9 * 3600e3).toISOString().slice(0, 10));
   const links = await dbRows(c, 'SELECT month, linked_by, linked_at, period FROM app_acct_link');
-  const jc = await dbRows(c, 'SELECT period, pattern FROM app_journal_close'), pc = new Set((await dbRows(c, 'SELECT period FROM app_period_close')).map(r => r.period));
+  const jc = await dbRows(c, 'SELECT period, pattern, closed_at, closed_by FROM app_journal_close'), pcs = await dbRows(c, 'SELECT period, closed_at, closed_by FROM app_period_close'), pc = new Set(pcs.map(r => r.period));
   // まとめて出力した場合は、次の月を含む最後の出力の終わりの月まで一度に取込完了（2026-11-27 ユーザー指示 案(ナ)）
   const doneTo = next ? endOfExport(exps, next) : null;
   const unposted = next && doneTo ? unpostedText(await unpostedCash(c, cycleRange(next).from, cycleRange(doneTo).to)) : '';   // 取込完了の前に未計上の入金・支払を知らせる（2026-11-28）
@@ -134,6 +134,8 @@ export async function acctLinkStatus(c) {
     const done = Object.keys(JOURNAL_CLOSE).filter(k => pc.has(m) || jc.some(r => r.period === m && r.pattern === k));
     out.push({ month: m, from, to, journals: Object.fromEntries(Object.keys(JOURNAL_CLOSE).map(k => [k, done.includes(k)])), allClosed: done.length === Object.keys(JOURNAL_CLOSE).length,
       exported: e ? { at: e.exported_at, by: e.exported_by, slips: Number(e.slips), period: `${e.from_d}..${e.to_d}`, again: !!e.again } : null,
+      // 確定日時：月次確定済みはその日時、自動仕訳 4 種がすべて確定済みは最後に確定したもの（表のすべての月で出す。2026-11-29 最も古い月が空欄だった）
+      closedInfo: (() => { const pr = pcs.find(r => r.period === m); if (pr) return { at: pr.closed_at, by: pr.closed_by }; const js = jc.filter(r => r.period === m && JOURNAL_CLOSE[r.pattern]).sort((a, b) => String(a.closed_at).localeCompare(String(b.closed_at))); return done.length === Object.keys(JOURNAL_CLOSE).length && js.length ? { at: js.at(-1).closed_at, by: js.at(-1).closed_by } : null; })(),
       linked: l ? { at: l.linked_at, by: l.linked_by } : null, next: m === next, doneTo: m === next ? doneTo : null, withNext: !!(next && doneTo && m > next && m <= doneTo) });
   }
   return { last, next, doneTo, unposted, journalNames: JOURNAL_CLOSE, months: out.reverse() };
