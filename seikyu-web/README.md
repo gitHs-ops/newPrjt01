@@ -1,3 +1,5 @@
+> **⚠ 2026-11-29 移転：正本は GitHub `gitHs-ops/seikyuPrjt01`（ローカル `C:\myPrjt01\seikyuPrjt01\seikyu-web`）。このフォルダは凍結（修正・push しない。Render はもうここからデプロイしない）。**
+
 # APLink 請求・入金管理 Web（seikyu-web）
 
 AS400 請求・入金業務の Web 移行検証用システム。`seikyu-preview`（JSON 集約保存のデモ）を置き換える新規実装で、**すべての業務データを PostgreSQL の業務テーブル（44 表設計）に直接保存**する（2026-10-16 MySQL から移行、2026-10-21 Railway PostgreSQL から Supabase へ移行）。表示データは架空。Java/Spring Boot 本開発の前に、業務フローと表設計を実画面で確認するためのもの。

@@ -1,5 +1,10 @@
 # CLAUDE.md
 
+> **⚠ seikyu-web は 2026-11-29 に別リポジトリへ移転（正本）**
+> - 正本: GitHub `gitHs-ops/seikyuPrjt01`（PRIVATE、ルート＝旧 `seikyu-web/`、履歴付き）／ローカル `C:\myPrjt01\seikyuPrjt01\seikyu-web`
+> - Render サービス `seikyu-web`（srv-dbc9u8navr4c73fb2ri0）は `seikyuPrjt01` の main（Root Directory なし）からデプロイ
+> - **このリポジトリの `seikyu-web/` は凍結。修正・コミット・プッシュしないこと**（ここに push してもデプロイされない）
+
 This file provides guidance to Claude Code (claude.ai/code) when working with code in this repository.
 
 빌드 단계가 없는 **정적 HTML 앱 두 벌**(로그인 데모 · 진로상담 분석)이며,
